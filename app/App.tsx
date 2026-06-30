@@ -1,8 +1,9 @@
 "use client";
 import { useState, useEffect } from "react";
 import { Menu, X, ArrowRight, Link2, Grid2x2, User, RefreshCw, Brain, Clock } from "lucide-react";
+import { BackgroundBeams } from "@/components/ui/background-beams";
 import { AuroraBackground } from "@/components/ui/aurora-background";
-import { LiveCallCard } from "@/components/live-call-card";
+import { DynozGlobe } from "@/components/dynoz-globe";
 import { LayoutTextFlip } from "@/components/ui/layout-text-flip";
 import { HoverBorderGradient } from "@/components/ui/hover-border-gradient";
 
@@ -372,47 +373,94 @@ function Navbar() {
   }, []);
 
   return (
+    <>
+    {/* dark boundary that frames the whole screen once you scroll */}
+    {/* black matte: everything outside the rounded content window is black (incl. the screen corners) */}
+    <div
+      aria-hidden
+      className="pointer-events-none fixed z-40 transition-all duration-500 ease-out"
+      style={{
+        inset: scrolled ? 12 : 0,
+        opacity: scrolled ? 1 : 0,
+        borderRadius: scrolled ? 28 : 0,
+        // outer matte fills everything black; the inset shadow feathers the black softly into the white content
+        boxShadow: "0 0 0 100vmax #0a0a0a, inset 0 0 60px 14px rgba(10,10,10,0.45)",
+      }}
+    />
     <div className="fixed top-0 inset-x-0 z-50">
       {/* centering wrapper — adds the floating gap when scrolled */}
-      <div
-        className="flex justify-center transition-all duration-300 ease-out"
-        style={{ paddingTop: scrolled ? 12 : 0, paddingLeft: scrolled ? 12 : 0, paddingRight: scrolled ? 12 : 0 }}
-      >
+      <div className="flex justify-center transition-all duration-300 ease-out">
         <nav
-          className={`w-full flex items-center justify-between transition-all duration-300 ease-out border ${
+          className={`relative z-50 w-full grid grid-cols-[auto_1fr_auto] items-center transition-all duration-300 ease-out ${
             scrolled
-              ? "px-5 rounded-full bg-white/30 backdrop-blur-xl backdrop-saturate-150 border-white/50 shadow-[0_8px_32px_rgba(0,0,0,0.12),inset_0_1px_1px_rgba(255,255,255,0.75),inset_0_-2px_6px_rgba(255,255,255,0.25)]"
-              : "px-6 md:px-10 bg-transparent border-transparent"
+              ? "px-7 rounded-b-[28px] bg-[#0a0a0a] text-white"
+              : "px-6 md:px-10 bg-transparent"
           }`}
-          style={{ maxWidth: scrolled ? 1104 : 1700, height: scrolled ? 56 : 64 }}
+          style={{
+            maxWidth: scrolled ? 1120 : 1700,
+            height: scrolled ? 58 : 64,
+            // the frame's black border continues down the navbar's left/right and under its bottom (notch)
+            borderLeft: scrolled ? "12px solid #0a0a0a" : "0 solid transparent",
+            borderRight: scrolled ? "12px solid #0a0a0a" : "0 solid transparent",
+            borderBottom: scrolled ? "12px solid #0a0a0a" : "0 solid transparent",
+          }}
         >
+          {/* concave fillets: smoothly blend the top frame edge into the navbar's outer sides */}
+          {scrolled && (
+            <>
+              <span
+                aria-hidden
+                className="pointer-events-none absolute left-0 top-0 h-3.5 w-3.5 -translate-x-full"
+                style={{ background: "radial-gradient(circle at bottom right, transparent 14px, #0a0a0a 14px)" }}
+              />
+              <span
+                aria-hidden
+                className="pointer-events-none absolute right-0 top-0 h-3.5 w-3.5 translate-x-full"
+                style={{ background: "radial-gradient(circle at bottom left, transparent 14px, #0a0a0a 14px)" }}
+              />
+            </>
+          )}
           <DynozLogo />
 
-          {/* Desktop links */}
+          {/* Center links */}
           <div
-            className="hidden md:flex items-center gap-9 text-[16px] font-medium text-gray-700"
+            className={`hidden md:flex items-center justify-center gap-9 text-[15px] font-medium transition-colors ${
+              scrolled ? "text-gray-300" : "text-gray-600"
+            }`}
             style={{ fontFamily: "Inter, sans-serif", letterSpacing: "-0.01em" }}
           >
             {NAV_LINKS.map((l) => (
-              <a key={l} href="#" className="hover:text-gray-950 transition-colors">{l}</a>
+              <a key={l} href="#" className={`transition-colors ${scrolled ? "hover:text-white" : "hover:text-gray-950"}`}>{l}</a>
             ))}
           </div>
 
-          <div className="hidden md:flex items-center gap-3">
+          {/* Right actions */}
+          <div className="col-start-3 flex items-center justify-end gap-5">
+            <a
+              href="#"
+              className={`hidden md:inline text-[15px] font-medium transition-colors ${
+                scrolled ? "text-gray-300 hover:text-white" : "text-gray-700 hover:text-gray-950"
+              }`}
+              style={{ fontFamily: "Inter, sans-serif", letterSpacing: "-0.01em" }}
+            >
+              Sign in
+            </a>
             <HoverBorderGradient
               as="button"
-              containerClassName="rounded-full"
-              className="group inline-flex items-center gap-1.5 px-[18px] py-2 text-[16px] font-medium"
-              style={{ fontFamily: "Inter, sans-serif", letterSpacing: "-0.01em", background: "#131217" }}
+              containerClassName="rounded-full hidden md:block"
+              className={`group inline-flex items-center gap-1.5 px-[18px] py-2 text-[15px] font-medium transition-colors ${
+                scrolled ? "!bg-white !text-black" : ""
+              }`}
+              style={{ fontFamily: "Inter, sans-serif", letterSpacing: "-0.01em" }}
             >
               Book a Demo
               <ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-0.5" />
             </HoverBorderGradient>
-          </div>
 
-          <button className="md:hidden p-1" onClick={() => setMobileOpen(!mobileOpen)}>
-            {mobileOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
+            <button className="md:hidden p-1" onClick={() => setMobileOpen(!mobileOpen)}>
+              {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
         </nav>
       </div>
 
@@ -431,6 +479,7 @@ function Navbar() {
         </div>
       )}
     </div>
+    </>
   );
 }
 
@@ -440,9 +489,29 @@ export default function App() {
 
       <Navbar />
 
-      {/* HERO — aurora background */}
-      <AuroraBackground className="h-auto min-h-screen bg-[#f6f5f2] py-16">
+      {/* HERO — clean white theme with animated background beams */}
+      <div className="relative min-h-screen w-full overflow-hidden py-16" style={{ background: "#f6f5f2" }}>
+        {/* animated beams (recolored to the brand palette so they read on white) */}
+        <BackgroundBeams />
+        {/* original soft aurora light, layered above the beams */}
+        <AuroraBackground className="absolute inset-0 h-full min-h-0 bg-transparent">
+          <></>
+        </AuroraBackground>
+        {/* fade the bottom edge into the page background for a seamless seam */}
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[1]"
+          style={{ height: 220, background: "linear-gradient(to bottom, rgba(246,245,242,0) 0%, #f6f5f2 100%)" }}
+        />
         <section className="relative z-10 flex flex-col items-center text-center px-6 pt-12">
+        {/* soft backdrop: hides the beam lines directly behind the tagline, fades out at the edges */}
+        <div
+          className="pointer-events-none absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 -z-10"
+          style={{
+            width: "min(880px, 94vw)",
+            height: 560,
+            background: "radial-gradient(ellipse at center, #f6f5f2 0%, #f6f5f2 42%, rgba(246,245,242,0) 74%)",
+          }}
+        />
         {/* Badge */}
         <div
           className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium mb-8"
@@ -459,18 +528,18 @@ export default function App() {
 
         {/* Headline */}
         <h1
-          className="mx-auto max-w-3xl flex flex-col items-center gap-y-3"
+          className="mx-auto max-w-6xl flex flex-col items-center gap-y-3"
           style={{
             fontFamily: "Cormorant Garamond, Georgia, serif",
             fontWeight: 500,
-            fontSize: "clamp(2.8rem, 7vw, 5.2rem)",
-            lineHeight: 1.05,
+            fontSize: "clamp(3.4rem, 8.5vw, 6.4rem)",
+            lineHeight: 1.04,
             letterSpacing: "-0.01em",
             color: "#131217",
           }}
         >
           <span>Where service</span>
-          <span className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
+          <span className="flex items-center justify-center gap-x-3 whitespace-nowrap">
             <span>meets</span>
             <LayoutTextFlip
               text=""
@@ -499,18 +568,15 @@ export default function App() {
           </button>
         </div>
 
-        {/* Live call card */}
-        <div className="mt-12 pb-0 w-full flex justify-center">
-          {/* zoom scales the whole card (incl. text) ~30% and reserves layout space */}
-          <div style={{ zoom: 1.035 } as React.CSSProperties}>
-            <LiveCallCard />
-          </div>
+        {/* Rotating earth horizon (full-bleed, edge to edge) */}
+        <div className="relative left-1/2 -mt-16 w-screen -translate-x-1/2">
+          <DynozGlobe />
         </div>
 
         {/* Multilingual infinite marquee */}
         <MultilingualMarquee />
         </section>
-      </AuroraBackground>
+      </div>
 
       {/* FEATURE SECTIONS */}
       <div className="flex flex-col gap-0">
