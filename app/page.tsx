@@ -1,5 +1,5 @@
-import App from "./App";
+import { DynozLanding } from "@/components/dynoz-landing";
 
 export default function Page() {
-  return <App />;
+  return <DynozLanding />;
 }

@@ -19,6 +19,11 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={cn("font-sans", geist.variable)}>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link href="https://fonts.googleapis.com/css2?family=Tilt+Neon&family=Hammersmith+One&display=swap" rel="stylesheet" />
+      </head>
       <body>{children}</body>
     </html>
   );

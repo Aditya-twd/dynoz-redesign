@@ -434,6 +434,30 @@ function Navbar() {
   );
 }
 
+/* Inline rotating word — plain inline text (opacity crossfade) so it flows inside a
+   single box-decoration-break highlight background. */
+function RotatingWord({ words, duration = 2500 }: { words: string[]; duration?: number }) {
+  const [index, setIndex] = useState(0);
+  const [visible, setVisible] = useState(true);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setVisible(false);
+      setTimeout(() => {
+        setIndex((i) => (i + 1) % words.length);
+        setVisible(true);
+      }, 260);
+    }, duration);
+    return () => clearInterval(id);
+  }, [words, duration]);
+
+  return (
+    <span style={{ opacity: visible ? 1 : 0, transition: "opacity 260ms ease", fontStyle: "italic" }}>
+      {words[index]}
+    </span>
+  );
+}
+
 export default function App() {
   return (
     <div style={{ fontFamily: "Inter, sans-serif", background: "#f6f5f2", color: "#131217", overflowX: "hidden" }}>
@@ -442,6 +466,18 @@ export default function App() {
 
       {/* HERO — aurora background */}
       <AuroraBackground className="h-auto min-h-screen bg-[#f6f5f2] py-16">
+        {/* video1 background (slowed to half speed) */}
+        <video
+          className="pointer-events-none absolute inset-0 z-[1] h-full w-full object-cover"
+          src="/video1.mp4"
+          autoPlay
+          muted
+          playsInline
+          loop
+          onLoadedMetadata={(e) => {
+            e.currentTarget.playbackRate = 0.5;
+          }}
+        />
         <section className="relative z-10 flex flex-col items-center text-center px-6 pt-12">
         {/* Badge */}
         <div
@@ -457,26 +493,31 @@ export default function App() {
           <span className="text-gray-600">Built for hospitality</span>
         </div>
 
-        {/* Headline */}
+        {/* Headline — one continuous background that follows the text outline across both lines */}
         <h1
-          className="mx-auto max-w-3xl flex flex-col items-center gap-y-3"
+          className="mx-auto max-w-3xl text-center"
           style={{
-            fontFamily: "Cormorant Garamond, Georgia, serif",
-            fontWeight: 500,
-            fontSize: "clamp(2.8rem, 7vw, 5.2rem)",
-            lineHeight: 1.05,
-            letterSpacing: "-0.01em",
+            fontFamily: "'Bricolage Grotesque', 'Inter', sans-serif",
+            fontWeight: 600,
+            fontSize: "clamp(2.6rem, 6.6vw, 5rem)",
+            lineHeight: 1.35,
+            letterSpacing: "-0.03em",
             color: "#131217",
           }}
         >
-          <span>Where service</span>
-          <span className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
-            <span>meets</span>
-            <LayoutTextFlip
-              text=""
-              words={["Intelligence", "Automation", "Hospitality", "Efficiency"]}
-              duration={2500}
-            />
+          <span
+            style={{
+              background: "rgba(255,255,255,0.62)",
+              WebkitBoxDecorationBreak: "clone",
+              boxDecorationBreak: "clone",
+              padding: "6px 20px",
+              borderRadius: 18,
+              boxShadow: "0 6px 22px rgba(0,0,0,0.08)",
+            }}
+          >
+            Where service meets
+            <br />
+            <RotatingWord words={["Intelligence", "Automation", "Hospitality", "Efficiency"]} duration={2500} />
           </span>
         </h1>
 
@@ -497,14 +538,6 @@ export default function App() {
             </svg>
             Book a Demo
           </button>
-        </div>
-
-        {/* Live call card */}
-        <div className="mt-12 pb-0 w-full flex justify-center">
-          {/* zoom scales the whole card (incl. text) ~30% and reserves layout space */}
-          <div style={{ zoom: 1.035 } as React.CSSProperties}>
-            <LiveCallCard />
-          </div>
         </div>
 
         {/* Multilingual infinite marquee */}
