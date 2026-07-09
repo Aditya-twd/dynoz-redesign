@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 
 /* Deterministic meteor configs (no Math.random -> no hydration mismatch).
-   Each meteor falls from up-left to an impact point, then bursts with a flash + ripple. */
+   Each meteor falls from up-left to an impact point, then bursts with a flash + sparks. */
 const METEORS = [
   { x: "12%", y: "28%", len: 130, angle: 35, fall: 1.1, delay: 0.0, period: 4.8 },
   { x: "27%", y: "46%", len: 100, angle: 38, fall: 1.3, delay: 1.3, period: 5.6 },
@@ -18,6 +18,16 @@ const RAD = Math.PI / 180;
 // Dynoz logo gradient colours (orange -> pink -> magenta -> purple -> blue)
 const LOGO_COLORS = ["#ff8a3d", "#ff5a7e", "#ec4899", "#a855f7", "#6366f1", "#38bdf8"];
 
+// sparks that fly out from the impact point
+const SPARKS = [
+  { a: 18, r: 24 },
+  { a: 72, r: 18 },
+  { a: 126, r: 26 },
+  { a: 188, r: 16 },
+  { a: 242, r: 22 },
+  { a: 312, r: 20 },
+];
+
 export function Meteors({ className }: { className?: string }) {
   return (
     <div className={`pointer-events-none absolute inset-0 overflow-hidden ${className ?? ""}`}>
@@ -26,6 +36,7 @@ export function Meteors({ className }: { className?: string }) {
         const dist = m.len + 230;
         const dx = dist * Math.cos(m.angle * RAD);
         const dy = dist * Math.sin(m.angle * RAD);
+        const impact = m.delay + m.fall; // when the streak reaches the ground
         return (
           <div key={i} style={{ position: "absolute", left: m.x, top: m.y }}>
             {/* streak */}
@@ -53,53 +64,91 @@ export function Meteors({ className }: { className?: string }) {
                 delay: m.delay,
               }}
             />
-            {/* impact flash */}
+
+            {/* impact flash — bright white core blooming into the colour */}
             <motion.div
               style={{
                 position: "absolute",
                 left: 0,
                 top: 0,
-                width: 14,
-                height: 14,
-                marginLeft: -7,
-                marginTop: -7,
+                width: 22,
+                height: 22,
+                marginLeft: -11,
+                marginTop: -11,
                 borderRadius: "50%",
-                background: `radial-gradient(circle, ${color} 0%, ${color}00 70%)`,
+                background: `radial-gradient(circle, #ffffff 0%, ${color} 42%, ${color}00 72%)`,
               }}
               initial={{ scale: 0, opacity: 0 }}
-              animate={{ scale: [0, 1.8, 0], opacity: [1, 0.9, 0] }}
+              animate={{ scale: [0, 1, 2.3], opacity: [0, 1, 0] }}
               transition={{
                 duration: 0.5,
+                ease: [0.16, 1, 0.3, 1],
+                times: [0, 0.25, 1],
                 repeat: Infinity,
                 repeatDelay: m.period - 0.5,
-                delay: m.delay + m.fall,
+                delay: impact,
               }}
             />
-            {/* impact ripple */}
+
+            {/* expanding shock ring */}
             <motion.div
               style={{
                 position: "absolute",
                 left: 0,
                 top: 0,
                 borderRadius: "9999px",
-                border: `2px solid ${color}d9`,
+                border: `1.5px solid ${color}`,
               }}
               initial={{ width: 0, height: 0, marginLeft: 0, marginTop: 0, opacity: 0 }}
               animate={{
-                width: [0, 52],
-                height: [0, 52],
-                marginLeft: [0, -26],
-                marginTop: [0, -26],
-                opacity: [0.9, 0],
+                width: [0, 60],
+                height: [0, 60],
+                marginLeft: [0, -30],
+                marginTop: [0, -30],
+                opacity: [0, 0.85, 0],
               }}
               transition={{
-                duration: 0.75,
+                duration: 0.8,
                 ease: "easeOut",
+                times: [0, 0.15, 1],
                 repeat: Infinity,
-                repeatDelay: m.period - 0.75,
-                delay: m.delay + m.fall,
+                repeatDelay: m.period - 0.8,
+                delay: impact,
               }}
             />
+
+            {/* radiating sparks */}
+            {SPARKS.map((s, si) => {
+              const sdx = s.r * Math.cos(s.a * RAD);
+              const sdy = s.r * Math.sin(s.a * RAD);
+              return (
+                <motion.div
+                  key={si}
+                  style={{
+                    position: "absolute",
+                    left: 0,
+                    top: 0,
+                    width: 3,
+                    height: 3,
+                    marginLeft: -1.5,
+                    marginTop: -1.5,
+                    borderRadius: "50%",
+                    background: color,
+                    filter: `drop-shadow(0 0 3px ${color})`,
+                  }}
+                  initial={{ x: 0, y: 0, opacity: 0, scale: 1 }}
+                  animate={{ x: [0, sdx], y: [0, sdy], opacity: [0, 1, 0], scale: [1.3, 0.3] }}
+                  transition={{
+                    duration: 0.6,
+                    ease: "easeOut",
+                    times: [0, 0.3, 1],
+                    repeat: Infinity,
+                    repeatDelay: m.period - 0.6,
+                    delay: impact,
+                  }}
+                />
+              );
+            })}
           </div>
         );
       })}

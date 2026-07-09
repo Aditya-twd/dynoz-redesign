@@ -33,11 +33,11 @@ export const AuroraBackground = ({
               "--white-gradient":
                 "repeating-linear-gradient(100deg,#fff_0%,#fff_7%,transparent_10%,transparent_12%,#fff_16%)",
 
-              "--blue-300": "#c084fc",
-              "--blue-400": "#60a5fa",
-              "--blue-500": "#fb923c",
-              "--indigo-300": "#f472b6",
-              "--violet-200": "#a78bfa",
+              "--blue-300": "#d4d4d4",
+              "--blue-400": "#a3a3a3",
+              "--blue-500": "#171717",
+              "--indigo-300": "#737373",
+              "--violet-200": "#525252",
               "--black": "#000",
               "--white": "#fff",
               "--transparent": "transparent",
