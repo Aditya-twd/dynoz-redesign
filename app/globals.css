@@ -338,6 +338,59 @@
     0 0 0 2px rgba(19, 18, 23, 0.10);
 }
 
+/* carved neumorphic form field — cool neumorphic palette, matches the cards */
+.field-neu {
+  background: #f4f3f7;
+  color: #1a1a2e;
+  box-shadow:
+    inset 2px 2px 5px rgba(176, 172, 192, 0.5),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.95),
+    0 1px 0 rgba(255, 255, 255, 0.6);
+  transition: box-shadow 0.28s ease;
+}
+.field-neu::placeholder {
+  color: #a29daf;
+}
+.field-neu:focus {
+  outline: none;
+  box-shadow:
+    inset 2px 2px 6px rgba(176, 172, 192, 0.65),
+    inset -2px -2px 6px rgba(255, 255, 255, 1),
+    0 0 0 2px rgba(26, 26, 46, 0.10);
+}
+/* a field the user has completed — lifts to a clean white surface */
+.field-filled {
+  background: #ffffff;
+  box-shadow:
+    2px 2px 6px rgba(176, 172, 192, 0.4),
+    -2px -2px 6px rgba(255, 255, 255, 0.95),
+    inset 0 0 0 1px rgba(77, 74, 110, 0.14);
+}
+.field-filled:focus {
+  box-shadow:
+    2px 2px 8px rgba(176, 172, 192, 0.45),
+    -2px -2px 8px rgba(255, 255, 255, 1),
+    inset 0 0 0 1px rgba(77, 74, 110, 0.22);
+}
+
+/* continuously moving diagonal stripes — "actively working" feel */
+@keyframes progress-stripes {
+  from { background-position: 0 0; }
+  to { background-position: 26px 0; }
+}
+.progress-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.16) 0 9px,
+    rgba(255, 255, 255, 0) 9px 18px
+  );
+  background-size: 26px 26px;
+  animation: progress-stripes 0.7s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress-stripes { animation: none; }
+}
+
 /* ---------- Feature "nodes" — soft-raised cards that the light-wires dock into ---------- */
 .feature-card {
   background: #ffffff;
@@ -488,4 +541,36 @@ body::-webkit-scrollbar {
   width: 0;
   height: 0;
   display: none; /* Chrome/Safari */
+}
+/* ---- card-fan-carousel (components/ui/card-fan-carousel.tsx) ---- */
+.fan-layout {
+  display: grid;
+  place-items: center;
+  min-height: 30rem;
+}
+.fan-card {
+  grid-area: 1 / 1;
+  width: 14rem;
+  height: 20rem;
+  border-radius: 1.5rem;
+  overflow: hidden;
+  will-change: transform;
+  box-shadow: 0 30px 60px -24px rgba(26, 26, 46, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  background: #14131c;
+}
+@media (max-width: 1024px) {
+  .fan-layout { min-height: 26rem; }
+  .fan-card { width: 12rem; height: 17rem; border-radius: 1.25rem; }
+}
+@media (max-width: 768px) {
+  .fan-layout { min-height: 22rem; }
+  .fan-card { width: 10rem; height: 14.5rem; border-radius: 1.1rem; }
+}
+@media (max-width: 640px) {
+  .fan-layout { min-height: 20rem; }
+  .fan-card { width: 9rem; height: 13rem; }
+}
+@media (max-width: 480px) {
+  .fan-layout { min-height: 17rem; }
+  .fan-card { width: 7.5rem; height: 11rem; border-radius: 0.9rem; }
 }

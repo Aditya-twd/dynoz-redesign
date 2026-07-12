@@ -1,3 +1,4 @@
+import { SectionIntro, GradientText } from "@/components/SectionIntro";
 import { VoiceAgentsCard } from "./cards/VoiceAgentsCard";
 import { HotelTrainedCard } from "./cards/HotelTrainedCard";
 import { IntegrationsCard } from "./cards/IntegrationsCard";
@@ -22,6 +23,16 @@ export default function DynozBentoSection() {
     >
 
       <div className="relative mx-auto w-full max-w-[1500px] px-6 py-20">
+        <SectionIntro
+          className="mb-14"
+          eyebrow="The platform"
+          title={
+            <>
+              Built to sound human, <GradientText>wired to get things done</GradientText>
+            </>
+          }
+          subtitle="Voice agents trained on your property and plugged into your systems, resolving guest requests from hello to done"
+        />
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-12">
           {/* Top row */}
           <VoiceAgentsCard />

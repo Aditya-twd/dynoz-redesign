@@ -17,6 +17,7 @@ import DynozFlow from "@/components/DynozFlow";
 import SolutionSection from "@/components/solution/SolutionSection";
 import DynozBentoSection from "@/components/bento/DynozBentoSection";
 import DynozIndustrySection from "@/components/industry/DynozIndustrySection";
+import { Navbar, Footer, DemoButton } from "@/components/site/SiteChrome";
 import {
   Phone,
   Calendar,
@@ -81,207 +82,6 @@ const heroItem = { hidden: { opacity: 0, y: 22 }, show: { opacity: 1, y: 0, tran
 const staggerParent = { hidden: {}, show: { transition: { staggerChildren: 0.09, delayChildren: 0.05 } } };
 const staggerItem = { hidden: { opacity: 0, y: 26 }, show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: EASE } } };
 
-/* ---------- Logo (Dynoz mark + wordmark) ---------- */
-function Logo() {
-  return (
-    <div className="flex items-center gap-2.5">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/dynoz-logo.png" alt="Dynoz" style={{ height: 30, width: "auto", display: "block" }} />
-      <span className="text-[28px] font-bold leading-none text-[#1a1a2e]" style={{ letterSpacing: "0.02em", fontFamily: "'Outfit', sans-serif" }}>
-        DYNOZ
-      </span>
-    </div>
-  );
-}
-
-/* ---------- Book a Demo button (shared, site-theme neumorphic ring + dark pill) ---------- */
-function DemoButton({ compact = false, className = "" }: { compact?: boolean; className?: string }) {
-  return (
-    <div
-      className={`inline-block rounded-full ${compact ? "p-[5px]" : "p-[7px]"} ${className}`}
-      style={{
-        background: "#ffffff",
-        boxShadow: compact
-          ? "4px 4px 10px rgba(176,172,192,0.5), -4px -4px 10px rgba(255,255,255,0.95), inset 0 1px 1px rgba(255,255,255,0.9)"
-          : "6px 6px 14px rgba(176,172,192,0.55), -6px -6px 14px rgba(255,255,255,0.95), inset 0 1px 1px rgba(255,255,255,0.9)",
-      }}
-    >
-      <motion.button
-        whileTap={{ scale: 0.96 }}
-        className={`inline-flex items-center gap-2 rounded-full font-medium text-white transition hover:opacity-85 ${
-          compact ? "px-5 py-2 text-[14px]" : "px-7 py-3.5 text-[15px]"
-        }`}
-        style={{ background: "#1a1a2e", fontFamily: "'Outfit', sans-serif" }}
-      >
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-          <rect x="1" y="2" width="14" height="12" rx="3" stroke="white" strokeWidth="1.5" />
-          <path d="M1 5h14" stroke="white" strokeWidth="1.5" />
-          <circle cx="5" cy="9" r="1.5" fill="white" />
-          <circle cx="11" cy="9" r="1.5" fill="white" />
-        </svg>
-        Book a Demo
-      </motion.button>
-    </div>
-  );
-}
-
-/* ---------- Navbar (floating dock pill — links magnify near the cursor) ---------- */
-const NAV_LINKS = [
-  { label: "Home", icon: Home, href: "#" },
-  { label: "About", icon: Info, href: "#" },
-  { label: "Industry", icon: Building2, href: "#" },
-  { label: "Contact", icon: MessageCircle, href: "#" },
-];
-
-function DockItem({
-  mouseX,
-  label,
-  Icon,
-  href,
-  tooltipAbove = false,
-}: {
-  mouseX: MotionValue<number>;
-  label: string;
-  Icon: ElementType;
-  href: string;
-  tooltipAbove?: boolean;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const distance = useTransform(mouseX, (val) => {
-    const b = ref.current?.getBoundingClientRect() ?? { x: 0, width: 0 };
-    return val - b.x - b.width / 2;
-  });
-  const size = useSpring(useTransform(distance, [-110, 0, 110], [40, 60, 40]), {
-    mass: 0.1,
-    stiffness: 180,
-    damping: 13,
-  });
-  const iconSize = useSpring(useTransform(distance, [-110, 0, 110], [18, 27, 18]), {
-    mass: 0.1,
-    stiffness: 180,
-    damping: 13,
-  });
-  const [hovered, setHovered] = useState(false);
-
-  return (
-    <a href={href} aria-label={label} className="flex items-start">
-      <motion.div
-        ref={ref}
-        style={{ width: size, height: size }}
-        whileTap={{ scale: 0.9 }}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
-        className="relative flex items-center justify-center rounded-full bg-white"
-      >
-        <span
-          aria-hidden
-          className="absolute inset-0 rounded-full"
-          style={{
-            boxShadow:
-              "3px 3px 8px rgba(176,172,192,0.45), -3px -3px 8px rgba(255,255,255,0.95), inset 0 1px 1px rgba(255,255,255,0.9)",
-          }}
-        />
-        {/* label tooltip — below the tile in the navbar, above it in the bottom dock */}
-        <AnimatePresence>
-          {hovered && (
-            <motion.span
-              initial={{ opacity: 0, y: tooltipAbove ? 6 : -6, x: "-50%" }}
-              animate={{ opacity: 1, y: 0, x: "-50%" }}
-              exit={{ opacity: 0, y: tooltipAbove ? 4 : -4, x: "-50%" }}
-              transition={{ duration: 0.18 }}
-              className={`absolute left-1/2 whitespace-nowrap rounded-md px-2.5 py-1 text-[11px] font-semibold text-white ${
-                tooltipAbove ? "bottom-full mb-2" : "top-full mt-2"
-              }`}
-              style={{ background: "#1a1a2e" }}
-            >
-              {label}
-            </motion.span>
-          )}
-        </AnimatePresence>
-        <motion.span
-          style={{ width: iconSize, height: iconSize }}
-          className="relative flex items-center justify-center text-[#6e6e78]"
-        >
-          <Icon className="h-full w-full" strokeWidth={1.9} />
-        </motion.span>
-      </motion.div>
-    </a>
-  );
-}
-
-function Navbar() {
-  const mouseX = useMotionValue(Infinity);
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  const glass = {
-    background: "linear-gradient(135deg, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0.35) 100%)",
-    backdropFilter: "blur(22px) saturate(180%)",
-    WebkitBackdropFilter: "blur(22px) saturate(180%)",
-    border: "1px solid rgba(255,255,255,0.75)",
-    boxShadow:
-      "0 12px 32px -12px rgba(84,78,104,0.25), inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(255,255,255,0.35)",
-  } as const;
-
-  return (
-    <>
-      {/* top bar — only at the top of the page, slides away once scrolling starts */}
-      <AnimatePresence>
-        {!scrolled && (
-          <motion.nav
-            initial={{ y: -24, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: -24, opacity: 0 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-x-0 top-0 z-50 flex h-[58px] items-center justify-between px-5 lg:px-8"
-            style={{ fontFamily: "'Outfit', sans-serif" }}
-          >
-            <Logo />
-
-            <div
-              className="hidden h-10 items-start gap-2.5 lg:flex"
-              onMouseMove={(e) => mouseX.set(e.clientX)}
-              onMouseLeave={() => mouseX.set(Infinity)}
-            >
-              {NAV_LINKS.map((l) => (
-                <DockItem key={l.label} mouseX={mouseX} label={l.label} Icon={l.icon} href={l.href} />
-              ))}
-            </div>
-
-            <DemoButton compact />
-          </motion.nav>
-        )}
-      </AnimatePresence>
-
-      {/* once scrolling starts the four buttons dock at the bottom of the screen */}
-      <AnimatePresence>
-        {scrolled && (
-          <div className="pointer-events-none fixed inset-x-0 bottom-5 z-50 hidden justify-center lg:flex">
-            <motion.div
-              initial={{ y: 28, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 28, opacity: 0 }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              className="pointer-events-auto flex items-start gap-2.5 rounded-full px-4 pb-2 pt-2.5"
-              style={glass}
-              onMouseMove={(e) => mouseX.set(e.clientX)}
-              onMouseLeave={() => mouseX.set(Infinity)}
-            >
-              {NAV_LINKS.map((l) => (
-                <DockItem key={l.label} mouseX={mouseX} label={l.label} Icon={l.icon} href={l.href} tooltipAbove />
-              ))}
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-    </>
-  );
-}
 
 /* ---------- Hero ---------- */
 function Hero() {
@@ -344,16 +144,18 @@ function Hero() {
           <span
             className="absolute inset-0"
             style={{
-              background:
-                "repeating-linear-gradient(90deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0) 78px, rgba(255,255,255,0.7) 80px, rgba(255,255,255,0.7) 84px, rgba(255,255,255,0) 86px, rgba(255,255,255,0) 96px)",
+              backgroundImage:
+                "repeating-linear-gradient(90deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0) 95px, rgba(255,255,255,0.7) 95px, rgba(255,255,255,0.7) 96px)",
+              backgroundPosition: "calc(50% - 18px) top",
             }}
           />
           {/* faint per-column frost so each slat reads as its own glass panel */}
           <span
             className="absolute inset-0"
             style={{
-              background:
+              backgroundImage:
                 "repeating-linear-gradient(90deg, rgba(255,255,255,0.1) 0px, rgba(255,255,255,0.02) 48px, rgba(255,255,255,0.1) 96px)",
+              backgroundPosition: "calc(50% - 18px) top",
             }}
           />
         </span>
@@ -963,7 +765,8 @@ function DynozNetwork() {
           style={{
             backgroundColor: "#ffffff",
             backgroundImage:
-              "repeating-linear-gradient(90deg, transparent 0, transparent 85px, rgba(176,172,192,0.05) 86.5px, rgba(255,255,255,0.95) 88px, transparent 89px)",
+              "repeating-linear-gradient(90deg, transparent 0, transparent 87px, rgba(255,255,255,0.9) 87px, rgba(255,255,255,0.9) 88px)",
+            backgroundPosition: "calc(50% - 44px) top",
             border: "1px solid rgba(255,255,255,0.7)",
             boxShadow: "0 34px 66px -36px rgba(40,55,95,0.3), inset 0 1px 0 rgba(255,255,255,0.9)",
           }}
@@ -1074,7 +877,8 @@ export function DynozLanding() {
           className="pointer-events-none absolute inset-0 z-[1]"
           style={{
             backgroundImage:
-              "repeating-linear-gradient(90deg, transparent 0, transparent 85px, rgba(176,172,192,0.05) 86.5px, rgba(255,255,255,0.9) 88px, transparent 89px)",
+              "repeating-linear-gradient(90deg, transparent 0, transparent 87px, rgba(255,255,255,0.9) 87px, rgba(255,255,255,0.9) 88px)",
+            backgroundPosition: "calc(50% - 44px) top",
             maskImage: "linear-gradient(to bottom, transparent 0%, #000 12%, #000 100%)",
             WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, #000 12%, #000 100%)",
           }}
@@ -1093,7 +897,8 @@ export function DynozLanding() {
           className="pointer-events-none absolute inset-0 z-0"
           style={{
             backgroundImage:
-              "repeating-linear-gradient(90deg, transparent 0, transparent 85px, rgba(176,172,192,0.05) 86.5px, rgba(255,255,255,0.9) 88px, transparent 89px)",
+              "repeating-linear-gradient(90deg, transparent 0, transparent 87px, rgba(255,255,255,0.9) 87px, rgba(255,255,255,0.9) 88px)",
+            backgroundPosition: "calc(50% - 44px) top",
             maskImage: "linear-gradient(to bottom, #000 0%, #000 95%, transparent 100%)",
             WebkitMaskImage: "linear-gradient(to bottom, #000 0%, #000 95%, transparent 100%)",
           }}
@@ -1226,7 +1031,8 @@ export function DynozLanding() {
           >
             Ready to transform how your business serves customers?
           </motion.h2>
-          <motion.button
+          <motion.a
+            href="/contact"
             variants={staggerItem}
             whileTap={{ scale: 0.96 }}
             className="inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold text-white transition duration-300 hover:brightness-110"
@@ -1245,48 +1051,12 @@ export function DynozLanding() {
               <circle cx="11" cy="9" r="1.5" fill="white" />
             </svg>
             Book a Demo
-          </motion.button>
+          </motion.a>
         </motion.div>
       </section>
 
-      {/* FOOTER */}
-      <footer className="border-t border-[#b6b7b5] bg-[#ffffff] px-6 py-14 md:px-16">
-        <Reveal className="w-full">
-          <div className="flex flex-col gap-12 md:flex-row md:justify-between">
-            {/* brand */}
-            <div className="max-w-xs">
-              <Logo />
-              <p className="mt-4 text-[15px] text-gray-500" style={{ fontFamily: "'Outfit', sans-serif" }}>
-                Where Service Meets Intelligence
-              </p>
-            </div>
-
-            {/* link columns */}
-            <div className="flex flex-wrap gap-12 text-[15px] sm:gap-16 md:gap-20" style={{ fontFamily: "'Outfit', sans-serif" }}>
-              <ul className="flex flex-col gap-3 text-gray-600">
-                <li><a href="#" className="transition-colors hover:text-[#1a1a2e]">About</a></li>
-                <li><a href="#" className="transition-colors hover:text-[#1a1a2e]">Careers</a></li>
-                <li><a href="#" className="transition-colors hover:text-[#1a1a2e]">Trust Center</a></li>
-              </ul>
-              <ul className="flex flex-col gap-3 text-gray-600">
-                <li><a href="#" className="transition-colors hover:text-[#1a1a2e]">Privacy</a></li>
-                <li><a href="#" className="transition-colors hover:text-[#1a1a2e]">Disclaimer</a></li>
-                <li><a href="#" className="transition-colors hover:text-[#1a1a2e]">Partners</a></li>
-              </ul>
-              <ul className="flex flex-col gap-3 text-gray-600">
-                <li><a href="#" className="transition-colors hover:text-[#1a1a2e]">Contact</a></li>
-                <li><a href="#" className="transition-colors hover:text-[#1a1a2e]">Terms of Use</a></li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="mt-12 border-t border-gray-200 pt-6">
-            <p className="text-[13.5px] text-gray-400" style={{ fontFamily: "'Outfit', sans-serif" }}>
-              © 2026 Centora Technologies Private Limited, All rights reserved
-            </p>
-          </div>
-        </Reveal>
-      </footer>
+      {/* FOOTER (shared chrome) */}
+      <Footer />
     </div>
   );
 }
